@@ -22,3 +22,39 @@ Route::get('/', function () {
 });
 
 Route::get('/health', fn () => response()->json(['status' => 'ok']));
+
+
+// Temporary deployment diagnostics; remove after asset verification.
+Route::get('/__asset-check', function () {
+    $manifestPath = public_path('build/manifest.json');
+    $manifestExists = is_file($manifestPath);
+    $manifest = $manifestExists ? json_decode(file_get_contents($manifestPath), true) : [];
+    $rows = [];
+
+    foreach (($manifest ?: []) as $entry => $item) {
+        $file = $item['file'] ?? '';
+        $css = $item['css'] ?? [];
+        $rows[] = [
+            'entry' => $entry,
+            'file' => $file,
+            'exists' => $file !== '' && is_file(public_path('build/'.$file)),
+            'css' => array_map(fn ($asset) => [
+                'file' => $asset,
+                'exists' => is_file(public_path('build/'.$asset)),
+            ], $css),
+        ];
+    }
+
+    $html = '<!doctype html><html><head><title>AetherOS asset check</title></head><body>';
+    $html .= '<h1>Manifest '.($manifestExists ? 'FOUND' : 'MISSING').'</h1>';
+    foreach ($rows as $row) {
+        $html .= '<h2>'.htmlspecialchars($row['entry']).'</h2>';
+        $html .= '<p>'.htmlspecialchars($row['file']).' — '.($row['exists'] ? 'FOUND' : 'MISSING').'</p>';
+        foreach ($row['css'] as $asset) {
+            $html .= '<p>CSS '.htmlspecialchars($asset['file']).' — '.($asset['exists'] ? 'FOUND' : 'MISSING').'</p>';
+        }
+    }
+    $html .= '</body></html>';
+
+    return response($html)->header('Content-Type', 'text/html; charset=utf-8');
+});
