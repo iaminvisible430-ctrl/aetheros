@@ -49,9 +49,9 @@ Route::get('/__asset-check', function () {
     $html .= '<h1>Manifest '.($manifestExists ? 'FOUND' : 'MISSING').'</h1>';
     foreach ($rows as $row) {
         $html .= '<h2>'.htmlspecialchars($row['entry']).'</h2>';
-        $html .= '<p>'.htmlspecialchars($row['file']).' — '.($row['exists'] ? 'FOUND' : 'MISSING').'</p>';
+        $html .= '<h3>'.htmlspecialchars($row['file']).' — '.($row['exists'] ? 'FOUND' : 'MISSING').'</h3>';
         foreach ($row['css'] as $asset) {
-            $html .= '<p>CSS '.htmlspecialchars($asset['file']).' — '.($asset['exists'] ? 'FOUND' : 'MISSING').'</p>';
+            $html .= '<h3>CSS '.htmlspecialchars($asset['file']).' — '.($asset['exists'] ? 'FOUND' : 'MISSING').'</h3>';
         }
     }
     $html .= '</body></html>';
